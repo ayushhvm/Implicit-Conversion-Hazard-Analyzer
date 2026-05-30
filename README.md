@@ -309,7 +309,3 @@ cmake --build build --parallel
 - Pointer arithmetic narrowing detection
 
 ---
-
-## 📄 License
-
-MIT License – see [LICENSE](LICENSE) for details.
