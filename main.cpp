@@ -124,7 +124,7 @@ static std::string normalise(std::string t) {
 // ---------------------------------------------------------------------------
 static TypeDesc classify(const std::string &t) {
     // ── Bool ──────────────────────────────────────────────────────────────
-    if (t == "_Bool")                 return { TypeCat::Bool,        0 };
+    if (t == "_Bool" || t == "bool")  return { TypeCat::Bool,        0 };
 
     // ── Floating-point (rank 1–3) ──────────────────────────────────────────
     if (t == "float")                 return { TypeCat::Float,       1 };
