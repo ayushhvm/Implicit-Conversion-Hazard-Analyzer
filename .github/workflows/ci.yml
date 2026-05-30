@@ -1,0 +1,96 @@
+name: CI – Build & Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────────────
+  # Ubuntu build (system LLVM via apt)
+  # ─────────────────────────────────────────────────────────────────────────
+  build-ubuntu:
+    name: Ubuntu (LLVM via apt)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LLVM + build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang-14 llvm-14 libclang-14-dev \
+            cmake ninja-build
+
+      - name: Configure
+        run: |
+          cmake -B build -S . \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang-14 \
+            -DCMAKE_CXX_COMPILER=clang++-14
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test – basic run
+        run: ./build/analyzer test.cpp -- -std=c++17
+
+      - name: Test – all type combinations
+        run: ./build/analyzer test_all_types.cpp -- -std=c++17
+
+      - name: Test – HIGH-only filter
+        run: ./build/analyzer test_all_types.cpp --min-risk=HIGH -- -std=c++17
+
+      - name: Test – JSON output is valid
+        run: |
+          ./build/analyzer test.cpp --output-format=json -- -std=c++17 \
+            | python3 -m json.tool > /dev/null
+          echo "JSON output is well-formed"
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # macOS build (LLVM via Homebrew)
+  # ─────────────────────────────────────────────────────────────────────────
+  build-macos:
+    name: macOS (LLVM via Homebrew)
+    runs-on: macos-14
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LLVM via Homebrew
+        run: |
+          brew install llvm cmake ninja
+          echo "LLVM_PREFIX=$(brew --prefix llvm)" >> $GITHUB_ENV
+
+      - name: Configure
+        run: |
+          CC="$LLVM_PREFIX/bin/clang" \
+          CXX="$LLVM_PREFIX/bin/clang++" \
+          cmake -B build -S . \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$LLVM_PREFIX"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test – basic run
+        run: |
+          SDK=$(xcrun --show-sdk-path)
+          ./build/analyzer test.cpp -- -std=c++17 -isysroot "$SDK"
+
+      - name: Test – all type combinations
+        run: |
+          SDK=$(xcrun --show-sdk-path)
+          ./build/analyzer test_all_types.cpp -- -std=c++17 -isysroot "$SDK"
+
+      - name: Test – JSON output is valid
+        run: |
+          SDK=$(xcrun --show-sdk-path)
+          ./build/analyzer test.cpp \
+            --output-format=json -- -std=c++17 -isysroot "$SDK" \
+            | python3 -m json.tool > /dev/null
+          echo "JSON output is well-formed"

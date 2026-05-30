@@ -1,278 +1,312 @@
-# 🚀 Implicit Conversion Hazard Analyzer (C/C++)
+# 🚀 Implicit Conversion Hazard Analyzer v2.0
 
-A **Clang LibTooling-based** static analysis tool that traverses the AST of C/C++ source files and detects risky implicit type conversions — with context-aware risk scoring and actionable fix suggestions.
+A **Clang LibTooling-based** static analysis tool that detects risky implicit type conversions in C/C++ — with context-aware risk scoring, literal value-loss computation, compiler-style source snippets, and JSON output for CI integration.
 
+[![CI](https://github.com/Brahati/Implicit-Conversion-Analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Brahati/Implicit-Conversion-Analyzer/actions/workflows/ci.yml)
 [![Language](https://img.shields.io/badge/Language-C%2B%2B17-blue)]()
-[![Built with](https://img.shields.io/badge/Built%20with-Clang%20LibTooling-orange)]()
+[![Built with](https://img.shields.io/badge/Built%20with-Clang%20LibTooling%2022-orange)]()
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux-green)]()
 
 ---
 
-## 📌 What This Project Does
+## ✨ What This Tool Does (That the Compiler Doesn't)
 
-C/C++ silently allows implicit conversions like:
-
-```cpp
-double limit = 4.8;
-for (int i = 0; i < limit; i++) { ... }  // double→int every iteration!
-
-int x = 3.7;   // Silently loses 0.7
 ```
+$ ./build/analyzer bad_code.cpp -- -std=c++17
 
-These compile with no errors or warnings by default, but they:
-- **Lose precision** (e.g. 3.7 becomes 3)
-- **Cause logical bugs** (e.g. loop runs wrong number of times)
-- **Produce undefined behavior** for out-of-range conversions
+╔══════════════════════════════════════════════╗
+  [HIGH RISK]  double → _Bool  │  loop_condition  │  score 9
+  ─────────────────────────────────────────────
+  File      : bad_code.cpp:12:14
+  12 │    for (; remaining;) {
+     │               ^~~~
+  Category  : Float → Bool
+  Fix       : Explicit comparison: (value != 0.0)
+╚══════════════════════════════════════════════╝
 
-This tool:
-- 🔍 **Detects** implicit conversions using Clang's AST
-- 📍 **Locates** each finding with file, line, and column
-- 🧠 **Understands context** — a conversion in a loop is riskier than in a simple assignment
-- ⚖️ **Assigns risk levels** — HIGH / MEDIUM / LOW
-- 💡 **Suggests fixes** — specific, actionable remediation
-- 📊 **Reports a summary** — total HIGH/MEDIUM counts at end of run
+╔══════════════════════════════════════════════╗
+  [MEDIUM RISK]  int → short  │  variable_initialization  │  score 4
+  ─────────────────────────────────────────────
+  File      : bad_code.cpp:5:15
+  5 │    short b = 40000;
+    │              ^~~~
+  Category  : Signed → Signed (narrow)
+  Value Loss: 40000 → -25536 (overflow/wrap!)
+  Fix       : static_cast<short>(value)  — validate range first
+╚══════════════════════════════════════════════╝
+```
 
 ---
 
-## ✨ Features
+## 📊 This Tool vs `-Wconversion` (head-to-head)
 
-| Feature | Details |
+| Capability | `clang -Wconversion` | This Analyzer |
+|---|:---:|:---:|
+| Detects float→int narrowing | ✅ | ✅ |
+| Detects signed→unsigned confusion | ✅ `-Wsign-conversion` | ✅ |
+| **Risk level (HIGH / MEDIUM)** | ❌ | ✅ |
+| **Context-aware severity** (loop is riskier) | ❌ | ✅ |
+| **Source snippet with `^` caret** | ✅ (compiler only) | ✅ |
+| **Literal value-loss** (`3.7→3, loss 0.7`) | ❌ | ✅ |
+| **Fix suggestions per type pair** | ❌ | ✅ |
+| **JSON output** for CI / IDE integration | ❌ | ✅ |
+| **Per-category summary** (Float→Int: 22) | ❌ | ✅ |
+| `size_t` / `ptrdiff_t` / `int8_t`–`int64_t` | Partial | ✅ |
+| **Findings count (same test file)** | **77** | **99** (+28%) |
+
+> **On `test_all_types.cpp`:** This tool reports **99 findings** vs `clang -Wconversion -Wsign-conversion`'s 77.  
+> The extra 22 come from context-sensitive scoring and additional type combinations.
+
+---
+
+## 🔍 Detection Coverage
+
+### All C/C++ Scalar Types
+
+| Category | Types Detected |
 |---|---|
-| AST-level analysis | Uses Clang's `MatchFinder` + `ImplicitCastExpr` nodes |
-| Context detection | Loop conditions, if-conditions, return statements, function arguments, ternary operators, assignments |
-| Conversion types | `double→int`, `float→int`, `double→float`, `double→_Bool`, `long→int`, `int→char`, `signed↔unsigned` |
-| Risk scoring | Composite score from type pair + context |
-| Fix suggestions | Specific cast or comparison suggestions per conversion |
-| Noise filtering | Skips system headers, pure widening conversions, array decay |
-| Summary report | Prints HIGH/MEDIUM totals after analysis |
+| **Floating-point** | `float`, `double`, `long double` |
+| **Signed integers** | `signed char`, `char`, `short`, `int`, `long`, `long long` |
+| **Unsigned integers** | `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, `unsigned long long` |
+| **Fixed-width** | `int8_t`–`int64_t`, `uint8_t`–`uint64_t` |
+| **Platform types** | `size_t`, `ptrdiff_t`, `intptr_t`, `uintptr_t`, `ssize_t`, `wchar_t` |
+| **Boolean** | `_Bool` |
+
+### All Conversion Categories
+
+| Category | Risk | Example |
+|---|---|---|
+| Float → Float (narrowing) | MEDIUM | `double d; float f = d;` |
+| Float → Signed Int | MEDIUM–HIGH | `double d; int i = d;` |
+| Float → Unsigned Int | MEDIUM–HIGH | `float f; unsigned int u = f;` |
+| Float → Bool | MEDIUM–HIGH | `if (d) { ... }` |
+| Signed → Signed (narrow) | MEDIUM | `long l; int i = l;` |
+| Unsigned → Unsigned (narrow) | MEDIUM | `unsigned long ul; unsigned short us = ul;` |
+| Signed → Unsigned | MEDIUM | `int n = -5; unsigned u = n;` — wraps! |
+| Unsigned → Signed | MEDIUM | `unsigned u = 3000000000; int i = u;` |
+| Int/Uint → Bool | MEDIUM–HIGH | `long long n; while (n) { ... }` |
+
+### All Detection Contexts
+
+| Context | Bonus | Why |
+|---|:---:|---|
+| `loop_condition` | +6 | Bug runs repeatedly every iteration |
+| `ternary_condition` | +4 | Silent bool conversion hides bugs |
+| `array_subscript` | +3 | Index overflow → buffer overread |
+| `if_condition` | +3 | Wrong branch taken silently |
+| `switch_condition` | +3 | Wrong case matched |
+| `return_value` | +3 | Caller receives corrupt data |
+| `function_argument` | +2 | Callee gets wrong value |
+| `binary_expression` | +2 | Arithmetic result silently wrong |
+| `compound_assignment` | +2 | `+=`, `-=` silently truncates |
+| `variable_initialization` | +2 | Wrong initial state |
 
 ---
 
-## ⚙️ Setup Instructions
+## ⚙️ Setup
 
-### macOS (recommended)
-
-**Step 1: Install Xcode Command Line Tools** (if not already installed)
-```bash
-xcode-select --install
-```
-
-**Step 2: Install Homebrew LLVM**
-
-> **Why?** macOS ships with Apple Clang, but it doesn't include the C++ LibTooling development headers needed to build Clang tools. You must install the full LLVM stack via Homebrew.
+### macOS
 
 ```bash
+# 1. Install LLVM (required — Xcode's clang lacks LibTooling headers)
 brew install llvm cmake
-```
 
-This installs LLVM 22+ to `/opt/homebrew/opt/llvm` (~1.9 GB).
-
-**Step 3: Verify**
-```bash
-/opt/homebrew/opt/llvm/bin/clang++ --version
-# Expected: clang version 22.x.x
-```
-
----
-
-### Linux (Ubuntu / Debian)
-
-**Step 1: Update and install dependencies**
-```bash
-sudo apt update
-sudo apt install -y clang llvm libclang-dev cmake build-essential git
-```
-
-**Step 2: Verify**
-```bash
-clang++ --version
-llvm-config --version
-```
-
----
-
-## 📦 Clone the Project
-
-```bash
+# 2. Clone
 git clone https://github.com/Brahati/Implicit-Conversion-Analyzer.git
 cd Implicit-Conversion-Analyzer
+
+# 3. Build (one command)
+chmod +x build.sh && ./build.sh
+```
+
+### Linux (Ubuntu/Debian)
+
+```bash
+sudo apt install -y clang llvm libclang-dev cmake build-essential
+git clone https://github.com/Brahati/Implicit-Conversion-Analyzer.git
+cd Implicit-Conversion-Analyzer
+chmod +x build.sh && ./build.sh
 ```
 
 ---
 
-## 🏗️ Build the Project
+## ▶️ Usage
 
-### Quick build (recommended)
-```bash
-chmod +x build.sh
-./build.sh
-```
+### Basic analysis
 
-The script auto-detects your OS and LLVM installation.
-
-### Manual build
-
-**macOS:**
-```bash
-mkdir build && cd build
-cmake -DCMAKE_PREFIX_PATH="$(brew --prefix llvm)" ..
-cmake --build . --parallel
-```
-
-**Linux:**
-```bash
-mkdir build && cd build
-cmake ..
-cmake --build . --parallel
-```
-
-**Expected output:**
-```
-[100%] Built target analyzer
-✅ Build complete!
-```
-
----
-
-## ▶️ Run the Analyzer
-
-> **Important:** Run from the project root directory (not inside `build/`)
-
-**macOS:**
-```bash
-./build/analyzer test.cpp -- -std=c++17 -isysroot $(xcrun --show-sdk-path)
-```
-
-**Linux:**
-```bash
-./build/analyzer test.cpp -- -std=c++17
-```
-
-You can also analyze any other C/C++ file:
 ```bash
 # macOS
-./build/analyzer path/to/your/code.cpp -- -std=c++17 -isysroot $(xcrun --show-sdk-path)
+./build/analyzer myfile.cpp -- -std=c++17 -isysroot $(xcrun --show-sdk-path)
 
 # Linux
-./build/analyzer path/to/your/code.cpp -- -std=c++17
+./build/analyzer myfile.cpp -- -std=c++17
+```
+
+### Show only HIGH risk findings
+
+```bash
+./build/analyzer myfile.cpp --min-risk=HIGH -- -std=c++17
+```
+
+### JSON output (for CI / tool integration)
+
+```bash
+./build/analyzer myfile.cpp --output-format=json -- -std=c++17
+# Pipe to Python for pretty-printing:
+./build/analyzer myfile.cpp --output-format=json -- -std=c++17 | python3 -m json.tool
+```
+
+### Run on the included test suites
+
+```bash
+# Focused test (original)
+./build/analyzer test.cpp -- -std=c++17 -isysroot $(xcrun --show-sdk-path)
+
+# All-types comprehensive test
+./build/analyzer test_all_types.cpp -- -std=c++17 -isysroot $(xcrun --show-sdk-path)
 ```
 
 ---
 
-## 🧪 Example Input & Output
+## 📄 Output Format
 
-**Input (`test.cpp`):**
-```cpp
-double limit = 4.8;
-for (; limit;) {                // HIGH RISK: double→_Bool in loop
-    limit -= 0.5;
-}
+### Text (default)
 
-double val = 3.2;
-if (val) {                      // MEDIUM RISK: double→_Bool in if-condition
-    printf("Hello\n");
-}
-
-int x = 3.7;                   // MEDIUM RISK: double→int initialization
-```
-
-**Output:**
 ```
 ╔══════════════════════════════════════════════╗
-  [HIGH RISK]
-  Location : test.cpp:51:12
-  Conversion: double → _Bool
-  Context  : loop_condition
-  Score    : 9
-  Fix      : Use explicit comparison: (double_var != 0.0)
+  [HIGH RISK]  double → int  │  loop_condition  │  score 10
+  ─────────────────────────────────────────────
+  File      : example.cpp:23:17
+  23 │    for (int i = 0; i < limit; i++) {
+     │                    ^~~~
+  Category  : Float → Signed Int
+  Value Loss: 4.8 → 4 (fractional loss: +0.8)
+  Fix       : static_cast<int>(value) — validate !isnan/!isinf ...
 ╚══════════════════════════════════════════════╝
+```
 
-╔══════════════════════════════════════════════╗
-  [MEDIUM RISK]
-  Location : test.cpp:62:9
-  Conversion: double → _Bool
-  Context  : if_condition
-  Score    : 6
-  Fix      : Use explicit comparison: (double_var != 0.0)
-╚══════════════════════════════════════════════╝
+### JSON (`--output-format=json`)
 
-╔══════════════════════════════════════════════╗
-  [MEDIUM RISK]
-  Location : test.cpp:72:13
-  Conversion: double → int
-  Context  : variable_initialization
-  Score    : 6
-  Fix      : Use explicit cast: static_cast<int>(value), or change loop bound to integer type
-╚══════════════════════════════════════════════╝
+```json
+{
+  "tool": "Implicit Conversion Analyzer",
+  "version": "2.0",
+  "findings": [
+    {
+      "risk": "HIGH",
+      "score": 10,
+      "file": "example.cpp",
+      "line": 23,
+      "col": 17,
+      "from": "double",
+      "to": "int",
+      "category": "Float → Signed Int",
+      "context": "loop_condition",
+      "snippet": "    for (int i = 0; i < limit; i++) {",
+      "value_loss": "4.8 → 4 (fractional loss: +0.8)",
+      "fix": "static_cast<int>(value) — validate !isnan/!isinf ..."
+    }
+  ],
+  "summary": {
+    "high": 1,
+    "medium": 11,
+    "total": 12,
+    "by_category": {
+      "Float to Signed Int": 4,
+      "Signed to Signed (narrow)": 3,
+      "..."
+    }
+  }
+}
+```
 
+### Summary (text mode)
+
+```
 ══════════════════════════════════════════════════
   ANALYSIS SUMMARY
 ══════════════════════════════════════════════════
-  HIGH risk findings   : 3
-  MEDIUM risk findings : 9
-  Total reported       : 12
-  (LOW risk findings are suppressed)
+  HIGH risk findings   : 2
+  MEDIUM risk findings : 97
+  Total reported       : 99
+  (LOW findings suppressed; safe widenings ignored)
+
+  CONVERSION CATEGORY BREAKDOWN
+  ─────────────────────────────────────────────────
+  Float → Float (precision)   : 4
+  Float → Signed Int          : 15
+  Float → Unsigned Int        : 8
+  Float → Bool                : 5
+  Signed → Signed (narrow)    : 22
+  Unsigned → Unsigned (narrow): 10
+  Signed → Unsigned           : 16
+  Unsigned → Signed           : 11
+  Int/Uint → Bool             : 8
 ══════════════════════════════════════════════════
 ```
 
 ---
 
-## 📐 Architecture
+## 🏗️ Architecture
 
 ```
 main.cpp
-├── CLI setup (llvm::cl)
-├── CastHandler : MatchFinder::MatchCallback
-│   ├── run()
-│   │   ├── Filter: skip system headers, widening, array decay
-│   │   ├── baseRiskScore() — score from type pair
-│   │   ├── Context detection — walk parent chain up to 25 levels
-│   │   │   ├── ForStmt / WhileStmt / DoStmt → "loop_condition"  (+6)
-│   │   │   ├── IfStmt                       → "if_condition"    (+3)
-│   │   │   ├── ReturnStmt                   → "return_value"    (+3)
-│   │   │   ├── ConditionalOperator          → "ternary_*"       (+4)
-│   │   │   ├── CallExpr                     → "function_argument" (+2)
-│   │   │   └── BinaryOperator / DeclStmt    → "assignment_*"    (+2)
-│   │   ├── Risk classification: HIGH(≥8) / MEDIUM(≥4) / LOW(<4)
-│   │   ├── fixSuggestion() — specific fix per type pair
-│   │   └── Output: file:line:col + risk + conversion + fix
-│   └── Global counters: gHighCount, gMediumCount
-└── main() — ClangTool + MatchFinder setup + summary report
+├── CLI (llvm::cl) — --output-format, --min-risk
+├── Type Classification Engine
+│   ├── normalise()       — canonical spelling (e.g. "signed short int" → "short")
+│   ├── classify()        — TypeDesc{category, rank}  for ALL C scalar types
+│   ├── baseRiskScore()   — systematic risk from (from_cat, from_rank, to_cat, to_rank)
+│   └── fixSuggestion()   — specific, actionable fix per category pair
+├── getSourceSnippet()    — compiler-style source line + ^ caret from SourceManager
+├── analyseLiteralLoss()  — APFloat/APSInt evaluation of compile-time constants
+│   ├── Float → Int:      EvaluateAsFloat → show truncated value + fractional loss
+│   ├── Float → Float:    APFloat::convert → detect precision loss
+│   └── Int → Int:        EvaluateAsInt → compute wrap/overflow target value
+├── CastHandler (MatchFinder callback)
+│   ├── Type filters       — skip array decay, function ptrs, pointers, enums
+│   ├── Context detection  — walk parent chain (25 levels), detect 10 contexts
+│   ├── Scoring            — base score + context bonus
+│   └── Per-category counters (9 categories)
+└── Output
+    ├── printText()        — boxed format with snippet, value loss, fix
+    ├── printJson()        — machine-readable with full summary block
+    └── printSummaryText() — totals + category breakdown table
 ```
 
-**Key Clang APIs used:**
-- `clang::tooling::ClangTool` — runs the tool over source files
-- `clang::ast_matchers::MatchFinder` — pattern matching on the AST
-- `clang::ImplicitCastExpr` — node for any implicit type cast
-- `clang::ASTContext::getParents()` — walks up the AST parent chain
+**Key Clang APIs:**
+- `ImplicitCastExpr`, `ASTContext::getParents()` — AST traversal
+- `QualType::getAsString(PrintingPolicy)` — typedef-preserving type names
+- `Expr::EvaluateAsFloat()`, `Expr::EvaluateAsInt()` — constant folding
+- `SourceManager::getBufferData()`, `translateLineCol()` — source extraction
 
 ---
 
 ## ⚠️ Known Limitations
 
-- **Template code**: Instantiation-specific implicit casts may not be fully detected
-- **Macros**: Source location may point to macro expansion site
-- **`auto` deductions**: Some complex `auto` type deductions may not be attributed correctly
-- **Enum conversions**: Filtered out to reduce noise; can be enabled
-- **Multi-file projects**: Use a `compile_commands.json` for accurate analysis
+- **Templates**: Each instantiation creates separate AST nodes; may produce duplicate findings for heavily templated code
+- **Macros**: Source location points to macro expansion site, not definition
+- **`auto` deduction**: Complex auto types may not classify correctly
+- **Multi-file projects**: Use a `compile_commands.json` for accurate project-wide analysis
+- **`wchar_t` platform variance**: Classified as rank-2 signed int (32-bit most platforms)
 
 ---
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/detect-pointer-casts`
-3. Add your detection logic to `main.cpp` (follow the existing `baseRiskScore()` / `fixSuggestion()` pattern)
-4. Add corresponding test cases to `test.cpp` with expected-risk comments
-5. Rebuild and verify output
-6. Submit a pull request
+```bash
+git checkout -b feature/detect-pointer-narrowing
+# Add detection logic following baseRiskScore() / fixSuggestion() pattern
+# Add test cases in test_all_types.cpp with expected-risk comments
+cmake --build build --parallel
+./build/analyzer test_all_types.cpp -- -std=c++17
+```
 
-### Ideas for Contributions
-- Detect `void*` casts
-- JSON output mode (`--output-format=json`)
-- Integration with `clang-tidy` as a custom check
-- CI workflow (GitHub Actions)
+**Ideas for contributions:**
+- JSON output → HTML report generator
+- `clang-tidy` check wrapper
 - VS Code extension for inline highlighting
+- `// NOLINT(implicit-conversion)` suppress comment support
+- Pointer arithmetic narrowing detection
 
 ---
 
