@@ -1,0 +1,152 @@
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  📂  tc2_sign_confusion.cpp
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{
+  "tool": "Implicit Conversion Analyzer",
+  "version": "2.0",
+  "findings": [
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 20,
+      "col": 22,
+      "from": "int",
+      "to": "unsigned int",
+      "category": "Signed → Unsigned (sign confusion)",
+      "context": "variable_initialization",
+      "snippet": "    unsigned int u = -5;            // MEDIUM: int→uint, -5→4294967291",
+      "value_loss": "-5 → 4294967291 (negative→unsigned wrap!)",
+      "fix": "Guard: assert(value >= 0), then static_cast<unsigned int>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 26,
+      "col": 24,
+      "from": "int",
+      "to": "unsigned long",
+      "category": "Signed → Unsigned (sign confusion)",
+      "context": "variable_initialization",
+      "snippet": "    unsigned long ul = -1;          // MEDIUM: int→ulong, -1→18446744073709551615",
+      "value_loss": "-1 → 4294967295 (negative→unsigned wrap!)",
+      "fix": "Guard: assert(value >= 0), then static_cast<unsigned long>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 33,
+      "col": 13,
+      "from": "unsigned int",
+      "to": "int",
+      "category": "Unsigned → Signed (overflow risk)",
+      "context": "variable_initialization",
+      "snippet": "    int i = big;                    // MEDIUM: uint→int, overflow!",
+      "value_loss": null,
+      "fix": "Guard: assert(value <= (unsigned)int_MAX), then static_cast<int>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 39,
+      "col": 22,
+      "from": "int",
+      "to": "signed char",
+      "category": "Signed → Signed (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    signed char sc = -10;",
+      "value_loss": null,
+      "fix": "Multi-step narrowing: assert/clamp, then static_cast<signed char>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 40,
+      "col": 24,
+      "from": "signed char",
+      "to": "unsigned char",
+      "category": "Signed → Unsigned (sign confusion)",
+      "context": "variable_initialization",
+      "snippet": "    unsigned char uc = sc;          // MEDIUM: signed char→unsigned char, -10→246",
+      "value_loss": null,
+      "fix": "Guard: assert(value >= 0), then static_cast<unsigned char>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 47,
+      "col": 15,
+      "from": "int",
+      "to": "unsigned int",
+      "category": "Signed → Unsigned (sign confusion)",
+      "context": "function_argument",
+      "snippet": "    sink_uint(neg);                 // MEDIUM: int→uint, function_argument",
+      "value_loss": null,
+      "fix": "Guard: assert(value >= 0), then static_cast<unsigned int>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 53,
+      "col": 20,
+      "from": "unsigned long long",
+      "to": "long long",
+      "category": "Unsigned → Signed (overflow risk)",
+      "context": "variable_initialization",
+      "snippet": "    long long ll = top;             // MEDIUM: ull→ll, overflow",
+      "value_loss": null,
+      "fix": "Guard: assert(value <= (unsigned)long long_MAX), then static_cast<long long>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 61,
+      "col": 18,
+      "from": "unsigned int",
+      "to": "int",
+      "category": "Unsigned → Signed (overflow risk)",
+      "context": "variable_initialization",
+      "snippet": "    int result = base + u;          // MEDIUM: int→uint in binary_expression",
+      "value_loss": null,
+      "fix": "Guard: assert(value <= (unsigned)int_MAX), then static_cast<int>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc2_sign_confusion.cpp",
+      "line": 61,
+      "col": 18,
+      "from": "int",
+      "to": "unsigned int",
+      "category": "Signed → Unsigned (sign confusion)",
+      "context": "binary_expression",
+      "snippet": "    int result = base + u;          // MEDIUM: int→uint in binary_expression",
+      "value_loss": null,
+      "fix": "Guard: assert(value >= 0), then static_cast<unsigned int>(value)"
+    }
+  ],
+  "summary": {
+    "high": 0,
+    "medium": 9,
+    "total": 9,
+    "by_category": {
+      "Float to Float":              0,
+      "Float to Signed Int":         0,
+      "Float to Unsigned Int":       0,
+      "Float to Bool":               0,
+      "Signed to Signed (narrow)":   1,
+      "Unsigned to Unsigned (narrow)":0,
+      "Signed to Unsigned":          5,
+      "Unsigned to Signed":          3,
+      "Int to Bool":                 0
+    }
+  }
+}

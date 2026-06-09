@@ -1,0 +1,124 @@
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  📂  tc4_narrowing_integers.cpp
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{
+  "tool": "Implicit Conversion Analyzer",
+  "version": "2.0",
+  "findings": [
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc4_narrowing_integers.cpp",
+      "line": 19,
+      "col": 13,
+      "from": "long long",
+      "to": "int",
+      "category": "Signed → Signed (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    int i = big;                    // MEDIUM: long long→int (3B > INT_MAX)",
+      "value_loss": null,
+      "fix": "Multi-step narrowing: assert/clamp, then static_cast<int>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc4_narrowing_integers.cpp",
+      "line": 25,
+      "col": 15,
+      "from": "int",
+      "to": "short",
+      "category": "Signed → Signed (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    short s = 40000;                // MEDIUM: int→short, 40000 exceeds 32767",
+      "value_loss": "40000 → -25536 (overflow/wrap!)",
+      "fix": "static_cast<short>(value)  — validate range first"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc4_narrowing_integers.cpp",
+      "line": 31,
+      "col": 14,
+      "from": "int",
+      "to": "char",
+      "category": "Signed → Signed (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    char c = 200;                   // MEDIUM: int→char, 200 > SCHAR_MAX(127)",
+      "value_loss": "200 → -56 (overflow/wrap!)",
+      "fix": "Multi-step narrowing: assert/clamp, then static_cast<char>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc4_narrowing_integers.cpp",
+      "line": 38,
+      "col": 23,
+      "from": "unsigned long long",
+      "to": "unsigned int",
+      "category": "Unsigned → Unsigned (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    unsigned int ui = ull;          // MEDIUM: ull→uint (5B > UINT_MAX)",
+      "value_loss": null,
+      "fix": "Multi-step narrowing: assert upper bound, then static_cast<unsigned int>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc4_narrowing_integers.cpp",
+      "line": 45,
+      "col": 16,
+      "from": "long",
+      "to": "short",
+      "category": "Signed → Signed (narrow)",
+      "context": "function_argument",
+      "snippet": "    sink_short(l);                  // MEDIUM: long→short, function_argument",
+      "value_loss": null,
+      "fix": "Multi-step narrowing: assert/clamp, then static_cast<short>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc4_narrowing_integers.cpp",
+      "line": 50,
+      "col": 17,
+      "from": "int",
+      "to": "short",
+      "category": "Signed → Signed (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    short acc = 100;",
+      "value_loss": null,
+      "fix": "static_cast<short>(value)  — validate range first"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc4_narrowing_integers.cpp",
+      "line": 59,
+      "col": 22,
+      "from": "long long",
+      "to": "signed char",
+      "category": "Signed → Signed (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    signed char sc = ll;            // MEDIUM: long long→signed char",
+      "value_loss": null,
+      "fix": "Multi-step narrowing: assert/clamp, then static_cast<signed char>(value)"
+    }
+  ],
+  "summary": {
+    "high": 0,
+    "medium": 7,
+    "total": 7,
+    "by_category": {
+      "Float to Float":              0,
+      "Float to Signed Int":         0,
+      "Float to Unsigned Int":       0,
+      "Float to Bool":               0,
+      "Signed to Signed (narrow)":   6,
+      "Unsigned to Unsigned (narrow)":1,
+      "Signed to Unsigned":          0,
+      "Unsigned to Signed":          0,
+      "Int to Bool":                 0
+    }
+  }
+}

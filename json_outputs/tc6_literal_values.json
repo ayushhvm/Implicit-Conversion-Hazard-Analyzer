@@ -1,0 +1,138 @@
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  📂  tc6_literal_values.cpp
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{
+  "tool": "Implicit Conversion Analyzer",
+  "version": "2.0",
+  "findings": [
+    {
+      "risk": "MEDIUM",
+      "score": 6,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc6_literal_values.cpp",
+      "line": 23,
+      "col": 20,
+      "from": "double",
+      "to": "int",
+      "category": "Float → Signed Int",
+      "context": "variable_initialization",
+      "snippet": "    int pi_trunc = 3.7;             // Value Loss: 3.7 → 3 (fractional loss: +0.7)",
+      "value_loss": "3.7 → 3 (fractional loss: +0.7)",
+      "fix": "static_cast<int>(value)  — validate !isnan/!isinf and value is in [int range]"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 7,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc6_literal_values.cpp",
+      "line": 29,
+      "col": 13,
+      "from": "long double",
+      "to": "int",
+      "category": "Float → Signed Int",
+      "context": "variable_initialization",
+      "snippet": "    int x = 9.9L;                   // Value Loss: 9.9 → 9 (fractional loss: +0.9)",
+      "value_loss": "9.9 → 9 (fractional loss: +0.9)",
+      "fix": "static_cast<int>(value)  — validate !isnan/!isinf and value is in [int range]"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc6_literal_values.cpp",
+      "line": 35,
+      "col": 15,
+      "from": "double",
+      "to": "float",
+      "category": "Float → Float",
+      "context": "variable_initialization",
+      "snippet": "    float f = 3.141592653589793;    // Value Loss: 3.14159265358979 → 3.141593 (precision lost)",
+      "value_loss": "3.14159265358979 → 3.141593 (precision lost)",
+      "fix": "Promote target to double, or: static_cast<float>(value)  [caution: precision lost]"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc6_literal_values.cpp",
+      "line": 41,
+      "col": 15,
+      "from": "int",
+      "to": "short",
+      "category": "Signed → Signed (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    short s = 40000;                // Value Loss: 40000 → -25536 (overflow/wrap!)",
+      "value_loss": "40000 → -25536 (overflow/wrap!)",
+      "fix": "static_cast<short>(value)  — validate range first"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc6_literal_values.cpp",
+      "line": 47,
+      "col": 14,
+      "from": "int",
+      "to": "char",
+      "category": "Signed → Signed (narrow)",
+      "context": "variable_initialization",
+      "snippet": "    char c = 200;                   // Value Loss: 200 → -56 (overflow/wrap!)",
+      "value_loss": "200 → -56 (overflow/wrap!)",
+      "fix": "Multi-step narrowing: assert/clamp, then static_cast<char>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc6_literal_values.cpp",
+      "line": 53,
+      "col": 22,
+      "from": "int",
+      "to": "unsigned int",
+      "category": "Signed → Unsigned (sign confusion)",
+      "context": "variable_initialization",
+      "snippet": "    unsigned int u = -5;            // Value Loss: -5 → 4294967291 (negative→unsigned wrap!)",
+      "value_loss": "-5 → 4294967291 (negative→unsigned wrap!)",
+      "fix": "Guard: assert(value >= 0), then static_cast<unsigned int>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 4,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc6_literal_values.cpp",
+      "line": 59,
+      "col": 24,
+      "from": "int",
+      "to": "unsigned long",
+      "category": "Signed → Unsigned (sign confusion)",
+      "context": "variable_initialization",
+      "snippet": "    unsigned long ul = -1;          // Value Loss: -1 → 18446744073709551615",
+      "value_loss": "-1 → 4294967295 (negative→unsigned wrap!)",
+      "fix": "Guard: assert(value >= 0), then static_cast<unsigned long>(value)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 6,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc6_literal_values.cpp",
+      "line": 65,
+      "col": 13,
+      "from": "float",
+      "to": "int",
+      "category": "Float → Signed Int",
+      "context": "variable_initialization",
+      "snippet": "    int y = 99.999f;                // Value Loss: 99.999 → 99 (fractional loss: ~0.999)",
+      "value_loss": "99.99900055 → 99 (fractional loss: +0.999001)",
+      "fix": "static_cast<int>(value)  — validate !isnan/!isinf and value is in [int range]"
+    }
+  ],
+  "summary": {
+    "high": 0,
+    "medium": 8,
+    "total": 8,
+    "by_category": {
+      "Float to Float":              1,
+      "Float to Signed Int":         3,
+      "Float to Unsigned Int":       0,
+      "Float to Bool":               0,
+      "Signed to Signed (narrow)":   2,
+      "Unsigned to Unsigned (narrow)":0,
+      "Signed to Unsigned":          2,
+      "Unsigned to Signed":          0,
+      "Int to Bool":                 0
+    }
+  }
+}

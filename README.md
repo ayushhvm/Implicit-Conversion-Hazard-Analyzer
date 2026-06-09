@@ -156,6 +156,8 @@ chmod +x build.sh && ./build.sh
 ./build/analyzer myfile.cpp --output-format=json -- -std=c++17 | python3 -m json.tool
 ```
 
+> **Note:** We provide full outputs for all test cases as JSON files in the `json_outputs/` directory. You can view these files to see real examples of the analyzer's output in JSON format, or use them to capture screenshots with proper syntax highlighting.
+
 ### Run on the included test suites
 
 ```bash

@@ -1,0 +1,68 @@
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  📂  tc3_loop_conditions.cpp
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{
+  "tool": "Implicit Conversion Analyzer",
+  "version": "2.0",
+  "findings": [
+    {
+      "risk": "HIGH",
+      "score": 9,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc3_loop_conditions.cpp",
+      "line": 32,
+      "col": 12,
+      "from": "float",
+      "to": "bool",
+      "category": "Float → Bool",
+      "context": "loop_condition",
+      "snippet": "    while (remaining) {                 // HIGH: float→_Bool, loop_condition",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0.0f)"
+    },
+    {
+      "risk": "HIGH",
+      "score": 8,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc3_loop_conditions.cpp",
+      "line": 42,
+      "col": 14,
+      "from": "long long",
+      "to": "bool",
+      "category": "Int → Bool",
+      "context": "loop_condition",
+      "snippet": "    } while (count);                    // HIGH: long long→_Bool, loop_condition",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0)"
+    },
+    {
+      "risk": "HIGH",
+      "score": 9,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc3_loop_conditions.cpp",
+      "line": 50,
+      "col": 12,
+      "from": "double",
+      "to": "bool",
+      "category": "Float → Bool",
+      "context": "loop_condition",
+      "snippet": "    while (val) {                       // HIGH: double→_Bool, loop_condition",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0.0)"
+    }
+  ],
+  "summary": {
+    "high": 3,
+    "medium": 0,
+    "total": 3,
+    "by_category": {
+      "Float to Float":              0,
+      "Float to Signed Int":         0,
+      "Float to Unsigned Int":       0,
+      "Float to Bool":               2,
+      "Signed to Signed (narrow)":   0,
+      "Unsigned to Unsigned (narrow)":0,
+      "Signed to Unsigned":          0,
+      "Unsigned to Signed":          0,
+      "Int to Bool":                 1
+    }
+  }
+}

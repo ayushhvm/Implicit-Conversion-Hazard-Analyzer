@@ -1,0 +1,110 @@
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  📂  tc5_bool_truthiness.cpp
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{
+  "tool": "Implicit Conversion Analyzer",
+  "version": "2.0",
+  "findings": [
+    {
+      "risk": "MEDIUM",
+      "score": 6,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc5_bool_truthiness.cpp",
+      "line": 21,
+      "col": 9,
+      "from": "float",
+      "to": "bool",
+      "category": "Float → Bool",
+      "context": "if_condition",
+      "snippet": "    if (epsilon) {                  // MEDIUM: float→_Bool, if_condition",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0.0f)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 6,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc5_bool_truthiness.cpp",
+      "line": 29,
+      "col": 9,
+      "from": "double",
+      "to": "bool",
+      "category": "Float → Bool",
+      "context": "if_condition",
+      "snippet": "    if (tiny) {                     // MEDIUM: double→_Bool",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0.0)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc5_bool_truthiness.cpp",
+      "line": 37,
+      "col": 9,
+      "from": "long long",
+      "to": "bool",
+      "category": "Int → Bool",
+      "context": "if_condition",
+      "snippet": "    if (flags) {                    // MEDIUM: long long→_Bool",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0)"
+    },
+    {
+      "risk": "HIGH",
+      "score": 9,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc5_bool_truthiness.cpp",
+      "line": 45,
+      "col": 12,
+      "from": "double",
+      "to": "bool",
+      "category": "Float → Bool",
+      "context": "loop_condition",
+      "snippet": "    while (countdown) {             // HIGH: double→_Bool, loop_condition",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0.0)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 7,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc5_bool_truthiness.cpp",
+      "line": 54,
+      "col": 13,
+      "from": "float",
+      "to": "bool",
+      "category": "Float → Bool",
+      "context": "ternary_condition",
+      "snippet": "    int r = ratio ? 1 : 0;          // MEDIUM: float→_Bool, ternary_condition",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0.0f)"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 5,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc5_bool_truthiness.cpp",
+      "line": 61,
+      "col": 9,
+      "from": "unsigned int",
+      "to": "bool",
+      "category": "Int → Bool",
+      "context": "if_condition",
+      "snippet": "    if (mask) {                     // MEDIUM: uint→_Bool",
+      "value_loss": null,
+      "fix": "Explicit comparison: (value != 0)"
+    }
+  ],
+  "summary": {
+    "high": 1,
+    "medium": 5,
+    "total": 6,
+    "by_category": {
+      "Float to Float":              0,
+      "Float to Signed Int":         0,
+      "Float to Unsigned Int":       0,
+      "Float to Bool":               4,
+      "Signed to Signed (narrow)":   0,
+      "Unsigned to Unsigned (narrow)":0,
+      "Signed to Unsigned":          0,
+      "Unsigned to Signed":          0,
+      "Int to Bool":                 2
+    }
+  }
+}

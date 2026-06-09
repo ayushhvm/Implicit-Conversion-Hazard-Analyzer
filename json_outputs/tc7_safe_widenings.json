@@ -1,0 +1,26 @@
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  📂  tc7_safe_widenings.cpp
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{
+  "tool": "Implicit Conversion Analyzer",
+  "version": "2.0",
+  "findings": [
+  ],
+  "summary": {
+    "high": 0,
+    "medium": 0,
+    "total": 0,
+    "by_category": {
+      "Float to Float":              0,
+      "Float to Signed Int":         0,
+      "Float to Unsigned Int":       0,
+      "Float to Bool":               0,
+      "Signed to Signed (narrow)":   0,
+      "Unsigned to Unsigned (narrow)":0,
+      "Signed to Unsigned":          0,
+      "Unsigned to Signed":          0,
+      "Int to Bool":                 0
+    }
+  }
+}

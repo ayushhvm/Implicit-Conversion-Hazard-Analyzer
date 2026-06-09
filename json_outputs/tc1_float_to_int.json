@@ -1,0 +1,110 @@
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  📂  tc1_float_to_int.cpp
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{
+  "tool": "Implicit Conversion Analyzer",
+  "version": "2.0",
+  "findings": [
+    {
+      "risk": "MEDIUM",
+      "score": 6,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc1_float_to_int.cpp",
+      "line": 19,
+      "col": 14,
+      "from": "double",
+      "to": "int",
+      "category": "Float → Signed Int",
+      "context": "variable_initialization",
+      "snippet": "    int pi = 3.14159;               // MEDIUM: double → int, value_init",
+      "value_loss": "3.14159 → 3 (fractional loss: +0.14159)",
+      "fix": "static_cast<int>(value)  — validate !isnan/!isinf and value is in [int range]"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 6,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc1_float_to_int.cpp",
+      "line": 26,
+      "col": 15,
+      "from": "float",
+      "to": "int",
+      "category": "Float → Signed Int",
+      "context": "variable_initialization",
+      "snippet": "    int   i = f;                    // MEDIUM: float → int",
+      "value_loss": null,
+      "fix": "static_cast<int>(value)  — validate !isnan/!isinf and value is in [int range]"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 6,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc1_float_to_int.cpp",
+      "line": 33,
+      "col": 16,
+      "from": "double",
+      "to": "short",
+      "category": "Float → Signed Int",
+      "context": "variable_initialization",
+      "snippet": "    short  s = d;                   // MEDIUM: double → short",
+      "value_loss": null,
+      "fix": "static_cast<short>(value)  — validate !isnan/!isinf and value is in [short range]"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 6,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc1_float_to_int.cpp",
+      "line": 40,
+      "col": 14,
+      "from": "double",
+      "to": "int",
+      "category": "Float → Signed Int",
+      "context": "function_argument",
+      "snippet": "    sink_int(res);                  // MEDIUM: double → int, function_argument",
+      "value_loss": null,
+      "fix": "static_cast<int>(value)  — validate !isnan/!isinf and value is in [int range]"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 7,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc1_float_to_int.cpp",
+      "line": 45,
+      "col": 13,
+      "from": "long double",
+      "to": "int",
+      "category": "Float → Signed Int",
+      "context": "variable_initialization",
+      "snippet": "    int x = 9.9L;                   // MEDIUM: long double → int",
+      "value_loss": "9.9 → 9 (fractional loss: +0.9)",
+      "fix": "static_cast<int>(value)  — validate !isnan/!isinf and value is in [int range]"
+    },
+    {
+      "risk": "MEDIUM",
+      "score": 7,
+      "file": "/Users/ayushmangalgi/Ayush/Codee/CDel/testcases/tc1_float_to_int.cpp",
+      "line": 61,
+      "col": 12,
+      "from": "float",
+      "to": "short",
+      "category": "Float → Signed Int",
+      "context": "return_value",
+      "snippet": "    return f;                       // MEDIUM: float → short, return_value",
+      "value_loss": null,
+      "fix": "static_cast<short>(value)  — validate !isnan/!isinf and value is in [short range]"
+    }
+  ],
+  "summary": {
+    "high": 0,
+    "medium": 6,
+    "total": 6,
+    "by_category": {
+      "Float to Float":              0,
+      "Float to Signed Int":         6,
+      "Float to Unsigned Int":       0,
+      "Float to Bool":               0,
+      "Signed to Signed (narrow)":   0,
+      "Unsigned to Unsigned (narrow)":0,
+      "Signed to Unsigned":          0,
+      "Unsigned to Signed":          0,
+      "Int to Bool":                 0
+    }
+  }
+}
